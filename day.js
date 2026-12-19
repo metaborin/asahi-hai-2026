@@ -2,7 +2,7 @@
 (() => {
   const one = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
-  const pageURL = new URL('./', location.href).href;
+  let pageURL = new URL('./', location.href).href;
   const title = '12月20日 中央競馬予想｜競馬ノート';
   const status = one('#status');
   let notice;
@@ -151,6 +151,11 @@
   const compact = one('#compact');
   one('#compact-mode').hidden = false;
   const url = new URL(location.href);
+  function restorePhrase() {
+    const saved = history.state?.horseSearch;
+    if (typeof saved === 'string') query.value = saved.slice(0,64);
+  }
+  restorePhrase();
   compact.checked = url.searchParams.get('view') === 'short';
   let track = url.searchParams.get('track') || '';
   if (!venueButtons.some(btn => btn.dataset.venue === track)) track = '';
@@ -179,7 +184,7 @@
         box.append(lab);
         for (const h of found) {
           const a = document.createElement('a');
-          a.href = row.getAttribute('href')+(row.id==='r0911'?'#runner-':'#h')+h.n;
+          a.href = row.getAttribute('href')+(row.id==='r0911'?'?v=7#runner-':'#h')+h.n;
           a.textContent = String.fromCodePoint(0x245f+Number(h.n))+' '+h.name+'（'+h.rider+'）';
           a.setAttribute('aria-label',a.textContent+'の詳細を開く');
           box.append(a);
@@ -192,14 +197,23 @@
     one('.dl-top').hidden = n === 0;
     one('.d-results').hidden = !filtered;
     one('.d-results span').textContent = [track ? venueButtons.find(b=>b.dataset.venue===track).textContent : '', group ? type.selectedOptions[0].textContent : '', words.length ? 'キーワード検索' : ''].filter(Boolean).join(' ／ ');
+    const share = new URL('./',location.href);
+    const state = new URL(location.href);
+    for (const [param,v] of [['track',track],['type',group],['view',compact.checked ? 'short' : '']]) {
+      if (v) {
+        state.searchParams.set(param,v);
+        share.searchParams.set(param,v);
+      } else state.searchParams.delete(param);
+    }
+    if (share.search) share.hash = 'directory';
+    pageURL = share.href;
+    one('#site-url').value = pageURL;
+    one('label[for="site-url"]').textContent = (share.search ? '表示条件付きのURL' : '全レースのURL')+(words.length ? '（検索語を除く）':'');
     if (writeURL) {
-      const state = new URL(location.href);
-      for (const [param,v] of [['track',track],['type',group],['view',compact.checked ? 'short' : '']]) {
-        if (v) state.searchParams.set(param,v);
-        else state.searchParams.delete(param);
-      }
       state.hash = 'directory';
-      if (state.href !== location.href) history.replaceState(null,'',state.href);
+      if (state.href !== location.href || history.state?.horseSearch !== query.value) {
+        history.replaceState({horseSearch:query.value},'',state.href);
+      }
     }
     scheduleNav();
   }
@@ -228,7 +242,7 @@
   }
   apply(false);
   window.addEventListener('hashchange',handleReturn);
-  window.addEventListener('pageshow',e=>{apply(false); if(!e.persisted)handleReturn();});
+  window.addEventListener('pageshow',e=>{restorePhrase(); apply(false); if(!e.persisted)handleReturn();});
 
 
 })();
