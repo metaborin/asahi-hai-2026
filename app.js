@@ -199,6 +199,14 @@
     draw();
   }));
   going.addEventListener('change',draw);
+  function showHorse() {
+    if (!/^#runner-\d{1,2}$/.test(location.hash)) return;
+    const horse = document.getElementById(location.hash.slice(1));
+    if (horse) horse.open = true;
+  }
+  showHorse();
+  window.addEventListener('hashchange',showHorse);
+
   draw();
   one('#conditions').hidden = false;
   if (location.hash === '#conditions') one('#conditions').scrollIntoView({behavior:'instant'});

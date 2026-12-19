@@ -228,7 +228,7 @@
  .df-entries .dhorse {gap:8px}
  .dlist {--layout:65px 85px minmax(180px,1fr) minmax(170px,1fr) 20px}
  .dl-top {display:none}
- .drow {grid-template-columns:65px 83px minmax(170px,1fr) minmax(171px,1fr) minmax(171px,1fr) 19px;grid-template-rows:auto auto;gap:7px 4px;padding:14px 16px}
+ .drow {grid-template-columns:55px 73px minmax(50px,1fr) minmax(182px,2.7fr) minmax(182px,2.7fr) 17px;grid-template-rows:auto auto;gap:7px 4px;padding:14px 16px}
  .dr-intro {grid-column:3/6;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
  .dr-intro small {margin:0}
  .dr-intro strong {font-size:15px}
@@ -237,9 +237,7 @@
  .drow .dh2 {grid-column:5}
  .drow .d-go {grid-column:6;grid-row:1/3}
  .drow .dhorse {font-size:14px}
- .drow .dh0 {grid-column:1/3;min-width:190px}
- .drow .dh1 {grid-column:3/5;justify-self:center}
- .drow .dh2 {grid-column:5}
+
  .r-switch {flex-direction:column;align-items:stretch;gap:10px}
  .rv-group {flex-basis:auto}
  .dextra {padding:14px 18px}
@@ -482,3 +480,65 @@
  .front .hero-inner {min-height:0;padding:15px 0}
  .d-banner,.dhorse,.dsign,.dfield {print-color-adjust:exact}
 }
+/* 本命表示・馬名と騎手の検索結果 */
+#compact-mode {margin-left:auto;display:flex;align-items:center;gap:7px;min-height:40px;font-weight:650;font-size:14px;color:#284c3e;white-space:nowrap;cursor:pointer}
+#compact-mode input {appearance:auto;inline-size:17px;block-size:17px;margin:0;accent-color:var(--green);cursor:pointer}
+#compact-mode:not([hidden])+#result-total {margin-left:10px}
+.d-matched {display:flex;align-items:center;gap:4px 13px;flex-wrap:wrap;border-top:1px dashed #d5e4d8;padding:7px 20px;background:#edf5eb;color:#225343;font-size:13px}
+.d-matched b {padding-block:5px}
+.d-matched a {display:inline-flex;align-items:center;gap:5px;min-height:36px;color:#075440;text-decoration:underline;text-underline-offset:4px;font-weight:650}
+.d-matched a:after {content:'↗';font-weight:500}
+.d-matched a:hover {color:#754b0b}
+.compact .drow .dh1,.compact .drow .dh2,.compact .dl-top>span:nth-child(n+5) {display:none}
+.compact .drow {min-height:56px;padding-block:8px}
+.compact .drow .dh0 {gap:9px;font-size:15px}
+@media(min-width:761px){
+ .compact .dlist {--layout:70px 87px minmax(0,1fr) minmax(200px,.8fr) 19px}
+ .compact .drow,.compact .dl-top {display:grid;grid-template-columns:var(--layout);grid-template-rows:auto;gap:12px}
+ .compact .dr-intro,.compact .drow .dh0,.compact .drow .d-go {grid-column:auto;grid-row:auto}
+ .compact .dr-intro {display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 14px;align-items:center}
+ .compact .dr-intro small {margin-top:0}
+}
+@media(min-width:570px) and (max-width:760px) {
+ .compact .drow {display:grid;grid-template-columns:52px 71px minmax(0,1fr) minmax(175px,1fr) 16px;grid-template-rows:auto;gap:8px;padding-inline:11px}
+ .compact .drow .dr-intro,.compact .drow .dh0,.compact .drow .d-go {grid-column:auto;grid-row:auto}
+ .compact .drow .dr-intro strong,.compact .drow .dh0 {font-size:13px}
+ .compact .drow .dh0 {gap:5px}
+ .compact .drow .dr-intro small {font-size:11px}
+}
+@media(max-width:569px){
+ #compact-mode {gap:5px;font-size:12px}
+ #compact-mode:not([hidden])+#result-total {margin-left:0}
+ #directory .head .tag {display:none}
+ .d-matched {border-radius:0 0 11px 11px;background:#e6f0e5;border-top:1px solid var(--line);gap:0 10px;display:grid;grid-template-columns:auto 1fr;padding:5px 12px;font-size:12px}
+ .d-matched a {grid-column:2;min-height:40px;overflow-wrap:anywhere}
+ .drow:has(+.d-matched:not([hidden])) {border-bottom-right-radius:0;border-bottom-left-radius:0}
+ .compact .dlist {background:#fff;border-radius:10px;border:1px solid var(--line)}
+ .compact .drow {grid-template-columns:50px 68px minmax(0,1fr) 14px;grid-template-rows:auto;gap:7px;min-height:54px;margin:0;border:none;box-shadow:none;border-radius:0;padding:9px 12px}
+ .compact .drow~.drow {border-top:1px solid var(--line)}
+ .compact .drow::before,.compact .drow .dr-intro,.compact .dh0 .dsign {display:none}
+ .compact .drow .dr-time,.compact .drow .dr-race,.compact .drow .dh0,.compact .drow .d-go {grid-column:auto;grid-row:auto;min-width:0}
+ .compact .drow .dr-time {font-size:15px;padding:0}
+ .compact .drow .dh0 {font-size:14px;gap:6px}
+ .compact .drow .d-go {width:14px}
+ .compact .drow .dh0 .num {width:23px;height:23px}
+ .compact .d-matched {border-radius:0}
+}
+@media(max-width:400px) {
+ .compact .drow {grid-template-columns:45px 64px minmax(0,1fr) 13px;gap:6px;padding-inline:9px}
+ .compact .drow .dr-race {width:64px}
+ .compact .drow .dh0 {font-size:13px;gap:5px}
+ .compact .drow .dr-time {font-size:14px}
+}
+@media(max-width:356px) {
+ .compact .drow {grid-template-columns:43px 61px minmax(0,1fr);gap:5px;padding-inline:8px}
+ .compact .drow .d-go {display:none}
+ .compact .drow .dr-race {width:61px}
+ .compact .drow .dh0 {font-size:12px;gap:4px}
+ .compact .drow .dh0 .num {width:21px;height:21px}
+ #directory .head {gap:5px}
+ #directory .d-overline {font-size:11px}
+ #compact-mode {font-size:11px}
+ #compact-mode input {width:15px;height:15px}
+}
+@media print {#compact-mode {display:none!important}}

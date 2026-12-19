@@ -136,8 +136,22 @@
   const normalize = s => String(s).normalize('NFKC').toLowerCase()
     .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96))
     .replace(/[,、.・\s]+/g, '');
-  const keys = rows.map(row => row.dataset.search.split(' ').map(normalize));
+  const keys = rows.map(row => row.dataset.search.split(' ').map(normalize).filter(Boolean));
+  const field = rows.map(row => row.dataset.horses.split(';').map(s => {
+    const [n,name,rider] = s.split('|');
+    return {n,name,rider,horseKey:normalize(name),riderKey:normalize(rider)};
+  }));
+  const matches = rows.map(row => {
+    const box = document.createElement('div');
+    box.className = 'd-matched';
+    box.hidden = true;
+    row.after(box);
+    return box;
+  });
+  const compact = one('#compact');
+  one('#compact-mode').hidden = false;
   const url = new URL(location.href);
+  compact.checked = url.searchParams.get('view') === 'short';
   let track = url.searchParams.get('track') || '';
   if (!venueButtons.some(btn => btn.dataset.venue === track)) track = '';
   const value = url.searchParams.get('type') || '';
@@ -145,14 +159,32 @@
   function apply(writeURL = true) {
     const words = query.value.trim().split(/[\s　]+/).map(normalize).filter(Boolean);
     const group = type.value;
+    one('#directory').classList.toggle('compact',compact.checked);
     const filtered = !!(track || group || words.length);
     venueButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.venue === track)));
     let n = 0;
     rows.forEach((row,i) => {
       const d = row.dataset;
+      const need = words.filter(word => !keys[i].some(key => key.includes(word)));
+      const found = need.length ? field[i].filter(h=>need.every(w=>h.horseKey.includes(w)||h.riderKey.includes(w))) : [];
       const pass = (!track || track === d.track) && (!group || group === d.no || d.type.split(' ').includes(group)) &&
-        words.every(word => keys[i].some(key => key.includes(word)));
+        (!need.length || found.length>0);
       row.hidden = !pass;
+      const box = matches[i];
+      box.replaceChildren();
+      box.hidden = !(pass && found.length);
+      if (!box.hidden) {
+        const lab = document.createElement('b');
+        lab.textContent = '該当馬';
+        box.append(lab);
+        for (const h of found) {
+          const a = document.createElement('a');
+          a.href = row.getAttribute('href')+(row.id==='r0911'?'#runner-':'#h')+h.n;
+          a.textContent = String.fromCodePoint(0x245f+Number(h.n))+' '+h.name+'（'+h.rider+'）';
+          a.setAttribute('aria-label',a.textContent+'の詳細を開く');
+          box.append(a);
+        }
+      }
       if (pass) n++;
     });
     one('#result-total').textContent = n + (filtered ? '件 / 36件' : '件');
@@ -162,7 +194,7 @@
     one('.d-results span').textContent = [track ? venueButtons.find(b=>b.dataset.venue===track).textContent : '', group ? type.selectedOptions[0].textContent : '', words.length ? 'キーワード検索' : ''].filter(Boolean).join(' ／ ');
     if (writeURL) {
       const state = new URL(location.href);
-      for (const [param,v] of [['track',track],['type',group]]) {
+      for (const [param,v] of [['track',track],['type',group],['view',compact.checked ? 'short' : '']]) {
         if (v) state.searchParams.set(param,v);
         else state.searchParams.delete(param);
       }
@@ -174,6 +206,7 @@
   panel.hidden = false;
   venueButtons.forEach(button=>button.addEventListener('click',()=>{ track = button.dataset.venue; apply(); }));
   type.addEventListener('change',()=>apply());
+  compact.addEventListener('change',()=>apply());
   query.addEventListener('input',()=>apply());
   query.addEventListener('keydown',event=>{if(event.key==='Enter')query.blur()});
   all('[data-clear]').forEach(b=>b.addEventListener('click',()=>{
@@ -196,10 +229,6 @@
   apply(false);
   window.addEventListener('hashchange',handleReturn);
   window.addEventListener('pageshow',e=>{apply(false); if(!e.persisted)handleReturn();});
-  const linkArea = one('.d-results');
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(scheduleNav);
-    observer.observe(linkArea);
-  }
+
 
 })();
