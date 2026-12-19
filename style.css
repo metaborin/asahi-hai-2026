@@ -285,3 +285,8 @@ dialog::backdrop{background:rgb(6 25 20/.65)}
 @media(max-width:560px){nav a{padding-inline:1px;font-size:clamp(11.5px,3.2vw,13px)}.hero-replay{position:static;margin-top:16px;padding:10px 16px;min-height:40px}.hero-inner{padding-bottom:16px}.hero img{object-position:56% center}.replay-intro{padding:21px 18px 11px}.sim-open{margin-top:15px;font-size:14px;padding:13px 9px;gap:8px}.movie-version a,.scenario-replay{min-height:44px}.movie-version{margin-top:14px}.replay-intro h3{font-size:clamp(18px,5.3vw,23px)}}
 @media(max-width:365px){#movie figcaption{padding:9px 11px;font-size:12px}#movie figcaption span{font-size:11px}.replay-intro{padding-inline:13px}.sim-open{font-size:13px}}
 @media print{.replay,.hero-replay,.scenario-replay{display:none}}
+.movie-box{position:relative}
+#movie-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(50px,5.7vw,74px);aspect-ratio:1;border:2px solid #fffbe7e0;border-radius:50%;background:#062d25d9;color:#fff6d9;box-shadow:0 4px 22px #0c1c1944}
+#movie-play[hidden]{display:none}
+#movie-play:hover{background:#064b3cf0}
+#movie-play .tri{width:32%;height:37%;margin-left:6%}

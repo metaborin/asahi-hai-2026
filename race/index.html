@@ -88,7 +88,7 @@
  id('retry').onclick=()=>location.reload();
  id('view').addEventListener('webglcontextlost',fallback);
  const bundle=document.createElement('script');
- bundle.src='sim.js?v=1';
+ bundle.src='sim.js?v=2';
  bundle.onerror=fallback;
  bundle.onload=()=>{if(!id('failure').hidden)fallback()};
  document.body.appendChild(bundle);

@@ -104,6 +104,18 @@
   for (const event of ['scroll','resize','hashchange']) window.addEventListener(event,scheduleNav,{passive:true});
   scheduleNav();
   const movie = one('#movie video');
+  const startMovie = one('#movie-play');
+  startMovie.hidden = false;
+  startMovie.addEventListener('click', async () => {
+    startMovie.hidden = true;
+    try { await movie.play(); }
+    catch {
+      startMovie.hidden = false;
+      notify('再生できない場合は「動画と同じレースを3Dで操作」をお試しください。');
+    }
+  });
+  movie.addEventListener('play',()=>{startMovie.hidden=true;});
+  movie.addEventListener('ended',()=>{startMovie.hidden=false;});
   window.addEventListener('pagehide', () => movie.pause());
   const tests = window.asahiScenarios;
   if (!tests?.length) return;
