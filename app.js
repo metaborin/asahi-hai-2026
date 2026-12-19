@@ -103,6 +103,8 @@
   }
   for (const event of ['scroll','resize','hashchange']) window.addEventListener(event,scheduleNav,{passive:true});
   scheduleNav();
+  const movie = one('#movie video');
+  window.addEventListener('pagehide', () => movie.pause());
   const tests = window.asahiScenarios;
   if (!tests?.length) return;
   const metricButtons = all('[data-metric]');
@@ -112,6 +114,10 @@
   let metric = 0;
   function draw() {
     const s = tests[Number(going.value)] || tests[0];
+    const replay = one('#scenario-race');
+    const scenario = [0,0,6,5,2,4,7,1,3][Number(going.value)] ?? 0;
+    replay.href = 'race/?scenario=' + scenario;
+    replay.querySelector('span').textContent = (going.value === '0' ? '稍重・標準の代表例' : s.title) + 'を3Dで見る';
     const order = s.v.map((v,i) => ({i,score:v[metric]})).sort((a,b)=>b.score-a.score || a.i-b.i);
     const scale = metric ? 70 : 35;
     const result = document.createDocumentFragment();

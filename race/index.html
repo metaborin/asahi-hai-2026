@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>朝日杯FS 2026｜3Dレースシミュレーション | 競馬ノート</title>
+<meta name="theme-color" content="#063e32">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="阪神11R・朝日杯FSを18頭の3Dモデルでシミュレーション。馬場や発馬を変えて再生し、気になる馬を追いかけられます。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="朝日杯FS 2026｜18頭の3Dレース">
+<meta property="og:description" content="阪神芝1,600mの仮想レース。馬場や視点を変えて再生できます。">
+<meta property="og:image" content="https://metaborin.github.io/asahi-hai-2026/assets/race-poster.webp">
+<meta property="og:image:alt" content="阪神の芝コースを走る競走馬の3Dモデル">
+<meta property="og:url" content="https://metaborin.github.io/asahi-hai-2026/race/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://metaborin.github.io/asahi-hai-2026/race/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="player.css?v=1">
+<noscript><style>#interactive{display:none}</style></noscript>
+</head>
+<body>
+<header><div>
+<div class="race-identity"><a href="../" aria-label="競馬ノートの予想へ"><img alt="" src="../assets/mark.svg" width="42" height="42"></a><div>
+<div class="cap">2026.12.20　阪神 11R　芝 1,600m</div>
+<h1>朝日杯FS <span>3Dレース</span></h1></div></div>
+<nav aria-label="競馬ノート"><a href="../#race">← 予想に戻る</a><a href="../#movie">動画を見る</a><button id="copy" hidden>リンクをコピー</button></nav>
+</div></header>
+<main>
+<div id="shareNote" role="status" hidden></div>
+<div id="offline" class="card pad" hidden>
+<h2>初回の3Dレースを動画で見る</h2>
+<p>この環境では操作版の3Dを読み込めなかったため、動画版を表示しています。操作するには、WebGL 2に対応したブラウザで開いてください。</p>
+<video controls playsinline preload="none" width="1280" height="720" poster="../assets/race-poster.webp" src="../assets/representative.mp4" aria-label="朝日杯FS 初回の代表レース"></video>
+<p>初回版・稍重／標準（19日20:26時点、全馬共通の発馬設定）　1分44秒・合成音あり</p>
+<a class="link" href="../assets/representative.mp4">動画を直接開く</a> <button id="retry">3Dを再試行</button>
+</div>
+<noscript><p class="card pad">3Dの操作にはJavaScriptが必要です。<a href="../#movie">初回の3D動画を再生する</a></p></noscript>
+<div id="interactive">
+<div class="tools">
+<div class="panel"><label for="scenario">馬場・ペース</label><select id="scenario"></select><button id="represent">代表に戻す</button><button id="generate">別のレース</button></div>
+<div class="panel versions"><label for="edition">データ</label><select id="edition"><option value="forecast">公開予想（22:42）</option><option value="start">発馬検証版（20:26）</option><option value="movie">初回動画版（20:26）</option></select></div></div>
+<div class="layout">
+<section id="player" class="card" aria-label="走行シミュレーション">
+<div class="stage" id="stage"><canvas id="view"></canvas><canvas id="hud" aria-label="レース画面。ドラッグで視点変更、ホイールでズーム"></canvas><button id="centerPlay" type="button" aria-label="3Dレースを再生" hidden><span aria-hidden="true"></span></button><div id="failure"><div>3Dレースを準備中…<br><small>WebGL 2対応のブラウザで開いてください。</small></div></div></div>
+<div class="transport">
+<div class="progress"><output id="now" aria-live="off">0:00</output><input id="range" autocomplete="off" type="range" aria-label="再生位置" min="0" max="100" step=".01" value="0"><output id="duration">1:40</output></div>
+<div class="controls"><div class="selects"><button id="play">▶ 再生</button><button id="slow">発馬スロー</button><button id="early">200m</button><button id="reset">最初へ</button><button id="last600">残り600m</button><button id="photo">決勝線スロー</button>
+<select id="speed" aria-label="再生速度"><option value=".125">1/8倍</option><option value=".25">1/4倍</option><option value=".5">1/2倍</option><option selected value="1">1倍速</option><option value="2">2倍速</option><option value="4">4倍速</option></select></div>
+<div class="selects"><button id="full">全画面</button><label class="check"><input type="checkbox" checked id="labels">馬番・順位</label><label class="check"><input id="high" type="checkbox">高画質</label></div></div>
+<div class="controls"><div class="selects"><label>視点 <select id="cam"><option value="auto">自動中継</option><option value="gate">発馬俯瞰</option><option value="pack">馬群俯瞰</option><option value="rail">先頭を追う</option><option value="orbit">指定馬を追う</option><option value="chase">指定馬の後方</option><option value="aerial">コース全景</option><option value="finish">決勝線固定</option></select></label>
+<label>注目馬 <select id="focus"></select></label></div><div id="status" aria-live="off"></div></div><div class="tip">ドラッグで注目馬の周囲を回転、ホイールで拡大。スペースで再生・停止、左右キーで5秒移動。発馬スローは最初の4秒を1/4倍で再生。操作版は無音です。</div>
+</div></section>
+<aside id="running" class="card"><div class="sidehead"><h2 id="listTitle">出走馬</h2><p>馬名を選ぶと追跡します</p></div><div class="listbox"><div class="list" id="order"></div></div></aside>
+</div>
+<p class="context" id="description">18頭の仮想レースです。1回の着順と集計に基づく予想印は異なる場合があります。</p>
+<section class="controlsBox" aria-label="発馬の比較">
+<h2>発馬と枠順を比べる</h2><div class="set"><label>発馬設定 <select id="variant"><option value="new">全馬を個別設定</option><option value="previous">全馬を一律設定</option><option value="plain">対象馬だけ通常発馬</option><option value="late">対象馬だけ出遅れ</option></select></label>
+<label>対象馬 <select id="subject"></select></label><label>発走位置 <select id="slot"><option value="">実際の馬番</option></select></label>
+<button id="revert">発馬をリセット</button></div>
+<div id="summaryNow" aria-live="polite"></div><div class="panel trial"><label for="seed">試行番号</label><input id="seed" type="number" inputmode="numeric" min="1" max="4294967295" step="1"><button id="rerun">この番号で再現</button><small>対象馬の発馬や位置を変えると、同じ試行番号で走り直せます。</small></div></section>
+<section class="card tabs">
+<div class="pair"><h2 id="statTitle">試行データ</h2><div class="pills" id="pills"><button data-pane="summary" class="selected">1万回の集計</button><button data-pane="start">発馬・二の脚</button><button data-pane="compare">条件別の比較</button><button data-pane="result">このレースの結果</button><button data-pane="laps">200mラップ</button><button data-pane="horse">競走馬データ</button></div></div>
+<div id="descript" class="lead"></div><div class="scroll" id="stats" role="region" aria-labelledby="statTitle" tabindex="0"></div>
+<div class="pair"><div class="notice" id="legend"></div><button id="export">表示中の表をCSV保存</button></div></section>
+</div>
+<section class="card pad" id="method"><details><summary>シミュレーションの条件・根拠・限界</summary>
+<h3>実際の結果と区別するために</h3><p>これは2026年12月19日の公開データを使った仮想レースです。1着率や3着内率は設定したモデルの試行頻度で、実際の確率として校正していません。結果の小数点以下は計算表示です。小さな差に意味を持たせすぎないでください。</p>
+<h3>馬ごとの発馬と加速</h3><p>初回動画版では全頭に8.7%の出遅れを設定。公開予想と発馬検証版では全52走の馬柱の明記件数に、旧設定を4走分加えました。加速指数は100が基準で、JRA全周パトロールの数完歩後の位置、最初のコーナーの順位、個別ラップを得た26走の1・2ハロンを用いた相対値です。ゲートへの反応秒数や加速度は推定です。出遅れ時は通常の発馬に0.14〜0.44秒を加え、全体を0.07〜0.72秒に制限。加速指数は最初の55mだけに適用します。</p><p>発馬設定や位置を替えると同じ試行番号で再計算します。通常発馬は追加の遅れがない場合です。出遅れの有無を強制しても、反応や序盤の速度には通常のばらつきが残ります。位置を変更した場合、元の馬と対象馬の発走位置だけを交換し、馬番表示は元のままです。対象馬を変えると実際の位置に戻ります。馬名のクリックでカメラの注目馬を変えても、発馬条件の対象馬は変わりません。</p>
+<h3>18頭の計算</h3><p>全52走の4角位置、上がり順位、距離、馬場などを使い、古いレースほど重みを0.66倍としました。JRAプレレーティング62%と前日単勝オッズから作った相対評価38%が基準です。オッズは公開予想で19日22時42分、初回動画版と発馬検証版で同日20時26分時点。PRのない馬はレース格と末脚などから仮の値を置きました。「オッズ不使用」ではPRまたは仮の値だけを基準にします。前走馬体重は3Dの大きさに反映しています。騎手や血統、調教時計から個別の速度補正はしていません。</p>
+<p>0.25秒ごとに18頭を同時進行。発馬反応、調子、先行意欲、スパートの位置などを乱数で変え、路面、勾配、コーナーの走行距離、序盤のペース負荷、進路を反映します。走路は横1.24m間隔の18列を連続的に移動。並走できない位置では前の馬から2.82mを保つように制限します。着順は各馬の基準鼻先位置が1,600mを通過した時刻を補間して算出。四肢や頭の動きは表示用です。</p>
+<h3>条件と代表試行</h3><p>各条件で試行番号20261220〜20271219を共通に使用。公開予想の操作版には8条件とオッズ補正を外した比較用の1条件、初回動画版と発馬検証版には7条件と比較用の1条件があります。集計は各1万回で、予想印には稍重・重と標準・先行争いを組み合わせた4条件を使いました。良・標準を基準に、稍重は約0.20m/s、重は約0.34m/sの基本減速を設定し、各馬の道悪・距離実績で差を付けました。緩い流れは序盤−0.36m/s、先行争いは＋0.33m/s。「内荒れ」は直線で内側の抵抗を強くする設定です。係数や進路判断は仮定です。</p>
+<p>代表レースは、各馬の平均着順に近く勝ち時計も中央値に近い試行を抽出したものです。上位着順のずれを重視し、勝ち馬や着順を固定していません。初回動画版の「稍重・標準」の代表レースは動画と同じ試行番号20266979です。「別のレース」はその場で新たに計算し、集計には加えません。</p>
+<h3>3Dの再現範囲</h3><p>スタートから約440mでカーブ、最後の直線473.6m、残り600m付近から下り、残り200m付近から約120mで1.8m上る形を再現しました。平面の曲率、走路幅、周辺施設、馬体と動き、雨は近似で、実測した3Dスキャンではありません。騎手は匿名の造形、勝負服は独自配色です。表示上、密集時に脚や尾が重なる場合があります。</p>
+<p><a href="https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01ddd0109202605061120261220/67" target="_blank" rel="noopener">JRA 出馬表</a>　<a href="https://www.jra.go.jp/facilities/race/hanshin/course/index.html">コース</a>　<a href="https://sugo.jra-van.jp/sugotoku/crs/crs09t1600out.html">JRA-VAN コース解説</a>　<a href="https://www.jra.go.jp/datafile/ranking/g1/2026/afs.html">プレレーティング</a>　<a href="https://www.jra.go.jp/news/202612/121702.html">調教後の馬体重</a>　<a href="https://www.jra.go.jp/news/202612/121906.html">騎手変更</a>　<a href="https://arioneo.com/en/blog-specific-locomotion-characteristics-of-the-racehorse/">走法の参考資料</a></p></details></section>
+</main>
+<footer><a href="../#race">← 競馬ノートの予想へ</a>　／　阪神11R 朝日杯FS　2026.12.20　｜　実際のレース映像や結果ではありません。</footer>
+<script>
+(() => {
+ const id=s=>document.getElementById(s);
+ const fallback=()=>{
+  window.sim?.stop?.();
+  id('interactive').hidden=true;
+  id('copy').hidden=true;
+  id('offline').hidden=false;
+ };
+ id('retry').onclick=()=>location.reload();
+ id('view').addEventListener('webglcontextlost',fallback);
+ const bundle=document.createElement('script');
+ bundle.src='sim.js?v=1';
+ bundle.onerror=fallback;
+ bundle.onload=()=>{if(!id('failure').hidden)fallback()};
+ document.body.appendChild(bundle);
+})();
+</script>
+</body>
+</html>
