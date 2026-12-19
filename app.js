@@ -103,20 +103,56 @@
   }
   for (const event of ['scroll','resize','hashchange']) window.addEventListener(event,scheduleNav,{passive:true});
   scheduleNav();
-  const movie = one('#movie video');
-  const startMovie = one('#movie-play');
-  startMovie.hidden = false;
-  startMovie.addEventListener('click', async () => {
-    startMovie.hidden = true;
-    try { await movie.play(); }
-    catch {
-      startMovie.hidden = false;
-      notify('再生できない場合は「動画と同じレースを3Dで操作」をお試しください。');
-    }
+  const films = all('.film video');
+  const stopOtherFilms = current => films.forEach(video => {
+    if (video !== current && !video.paused) video.pause();
   });
-  movie.addEventListener('play',()=>{startMovie.hidden=true;});
-  movie.addEventListener('ended',()=>{startMovie.hidden=false;});
-  window.addEventListener('pagehide', () => movie.pause());
+  const switchEdition = () => {
+    const first = location.hash === '#movie';
+    stopOtherFilms(films[first ? 1 : 0]);
+    all('.film-switch a').forEach(a => {
+      if ((a.hash === '#movie') === first) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+    if (location.hash === '#movie' || location.hash === '#latest') scheduleNav();
+  };
+  films.forEach(video => {
+    const figure = video.closest('figure');
+    const cover = figure.querySelector('.film-play');
+    const moments = figure.querySelector('.moments');
+    cover.hidden = false;
+    let seekId = 0;
+    async function start(at) {
+      stopOtherFilms(video);
+      const current = ++seekId;
+      const seek = () => {
+        if (current === seekId) video.currentTime = at;
+      };
+      if (typeof at === 'number') {
+        if (video.readyState > 0) seek();
+        else video.addEventListener('loadedmetadata',seek,{once:true});
+      }
+      cover.hidden = true;
+      try { await video.play(); }
+      catch (e) {
+        if (e.name === 'AbortError') return;
+        cover.hidden = true;
+        notify('再生できない場合は「動画を直接開く」をお試しください。');
+      }
+    }
+    if (moments) {
+      moments.hidden = false;
+      moments.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click',() => start(Number(button.dataset.sec)));
+      });
+    }
+    cover.addEventListener('click', () => start());
+    video.addEventListener('play',()=>{cover.hidden=true;stopOtherFilms(video);});
+    video.addEventListener('ended',()=>{cover.hidden=false;});
+  });
+  window.addEventListener('hashchange',switchEdition);
+  window.addEventListener('pagehide', () => stopOtherFilms(null));
+  switchEdition();
   const tests = window.asahiScenarios;
   if (!tests?.length) return;
   const metricButtons = all('[data-metric]');

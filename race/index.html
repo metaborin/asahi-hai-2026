@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="朝日杯FS 2026｜18頭の3Dレース">
 <meta property="og:description" content="阪神芝1,600mの仮想レース。馬場や視点を変えて再生できます。">
-<meta property="og:image" content="https://metaborin.github.io/asahi-hai-2026/assets/race-poster.webp">
+<meta property="og:image" content="https://metaborin.github.io/asahi-hai-2026/assets/forecast-poster.webp">
 <meta property="og:image:alt" content="阪神の芝コースを走る競走馬の3Dモデル">
 <meta property="og:url" content="https://metaborin.github.io/asahi-hai-2026/race/">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,18 +25,18 @@
 <div class="race-identity"><a href="../" aria-label="競馬ノートの予想へ"><img alt="" src="../assets/mark.svg" width="42" height="42"></a><div>
 <div class="cap">2026.12.20　阪神 11R　芝 1,600m</div>
 <h1>朝日杯FS <span>3Dレース</span></h1></div></div>
-<nav aria-label="競馬ノート"><a href="../#race">← 予想に戻る</a><a href="../#movie">動画を見る</a><button id="copy" hidden>リンクをコピー</button></nav>
+<nav aria-label="競馬ノート"><a href="../#race">← 予想に戻る</a><a href="../#latest">音声付き動画</a><button id="copy" hidden>リンクをコピー</button></nav>
 </div></header>
 <main>
 <div id="shareNote" role="status" hidden></div>
 <div id="offline" class="card pad" hidden>
-<h2>初回の3Dレースを動画で見る</h2>
+<h2>公開予想の3Dレースを動画で見る</h2>
 <p>この環境では操作版の3Dを読み込めなかったため、動画版を表示しています。操作するには、WebGL 2に対応したブラウザで開いてください。</p>
-<video controls playsinline preload="none" width="1280" height="720" poster="../assets/race-poster.webp" src="../assets/representative.mp4" aria-label="朝日杯FS 初回の代表レース"></video>
-<p>初回版・稍重／標準（19日20:26時点、全馬共通の発馬設定）　1分44秒・合成音あり</p>
-<a class="link" href="../assets/representative.mp4">動画を直接開く</a> <button id="retry">3Dを再試行</button>
+<video controls playsinline preload="none" width="1280" height="720" poster="../assets/forecast-poster.webp" src="../assets/forecast.mp4" aria-label="朝日杯FS 公開予想の代表レース"><track kind="captions" srclang="ja" label="日本語・効果音" src="../assets/forecast.vtt"></video>
+<p>公開予想版・稍重／標準（19日22:42時点、各馬の発馬を個別に設定）　1分54秒・合成音あり</p>
+<a class="link" href="../assets/forecast.mp4">動画を直接開く</a> <button id="retry">3Dを再試行</button>
 </div>
-<noscript><p class="card pad">3Dの操作にはJavaScriptが必要です。<a href="../#movie">初回の3D動画を再生する</a></p></noscript>
+<noscript><p class="card pad">3Dの操作にはJavaScriptが必要です。<a href="../#latest">最新版の3D動画を再生する</a></p></noscript>
 <div id="interactive">
 <div class="tools">
 <div class="panel"><label for="scenario">馬場・ペース</label><select id="scenario"></select><button id="represent">代表に戻す</button><button id="generate">別のレース</button></div>
@@ -85,6 +85,9 @@
   id('copy').hidden=true;
   id('offline').hidden=false;
  };
+ if(new URLSearchParams(location.search).get('edition')==='movie'){
+  document.querySelector('nav a[href="../#latest"]').href='../#movie';
+ }
  id('retry').onclick=()=>location.reload();
  id('view').addEventListener('webglcontextlost',fallback);
  const bundle=document.createElement('script');
