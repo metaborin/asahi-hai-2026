@@ -49,7 +49,7 @@
     shareFile.hidden = false;
     shareFile.addEventListener('click', async () => {
       try {
-        await navigator.share({title, text:'中山・阪神・中京 全36レースの予想と朝日杯FSの3D動画', url: pageURL});
+        await navigator.share({title, text:'中山・阪神・中京 全36レースの予想と3場のメインの3D動画', url: pageURL});
       } catch (error) {
         if (error.name !== 'AbortError') one('#link-status').textContent = 'リンクをコピーして共有できます。';
       }
@@ -63,6 +63,7 @@
     sections.forEach((section,i) => {
       if (!section.hidden && section.getBoundingClientRect().top <= line) current = i;
     });
+    if(one('#race').getBoundingClientRect().top<=line&&one('#guide').getBoundingClientRect().top>line)current=1;
     nav.forEach((a,i) => {
       a.classList.toggle('active', i === current);
       if (current === i) a.setAttribute('aria-current','location');

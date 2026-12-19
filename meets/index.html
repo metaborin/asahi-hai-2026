@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中山・中京11R｜3Dレースシミュレーション | 競馬ノート</title>
+<meta name="theme-color" content="#063e32">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="中山・中京の11Rを各16頭の3Dモデルでシミュレーション。馬場や発馬を変えて再生し、気になる馬を追いかけられます。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="中山・中京11R｜16頭の3Dレース">
+<meta property="og:description" content="中山芝1,800mと中京ダート1,400mの仮想レース。馬場や視点を変えて再生できます。">
+<meta property="og:image" content="https://metaborin.github.io/asahi-hai-2026/assets/dec20.jpg">
+<meta property="og:image:alt" content="12月20日 中央競馬の予想">
+<meta property="og:url" content="https://metaborin.github.io/asahi-hai-2026/meets/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://metaborin.github.io/asahi-hai-2026/meets/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="player.css?v=1">
+<noscript><style>#interactive{display:none}</style></noscript>
+</head>
+<body>
+<header><div>
+<div class="race-identity"><a href="../" aria-label="競馬ノートの予想へ"><img alt="" src="../assets/mark.svg" width="42" height="42"></a><div>
+<div class="cap" id="date">2026.12.20　中山・中京 11R</div>
+<h1><span id="identity">競馬ノート</span> 3Dレース</h1></div></div>
+<nav aria-label="競馬ノート"><a href="../#main-films" id="back">← 予想に戻る</a><a href="../#main-films" id="watch">音声付き動画</a><button id="copy" hidden>リンクをコピー</button></nav>
+</div></header>
+<main>
+<div id="shareNote" role="status" hidden></div>
+<div id="offline" class="card pad" hidden>
+<h2>音声付きの3D動画</h2>
+<p>この環境ではWebGL 2を使った3D表示を読み込めなかったため、動画版を表示しています。下のボタンから、同じ計算結果を使った平面図でもレースを操作できます。</p>
+<video id="fallbackFilm" controls playsinline preload="none" width="1280" height="720" aria-label="音声付き3Dレース"><track id="fallbackCaptions" kind="captions" srclang="ja" label="日本語"></video>
+<p id="offlineLine"></p>
+<a class="link" id="direct" href="../#main-films">音声付きの動画を見る</a> <button id="retry">3Dを再試行</button> <button id="flat">平面図で操作</button>
+</div>
+<noscript><p class="card pad">3Dの操作にはJavaScriptが必要です。<a href="../races/0611.html#simulation">中山11Rの動画</a>　<a href="../races/0711.html#simulation">中京11Rの動画</a></p></noscript>
+<div id="interactive">
+<div class="tools">
+<div class="panel"><label for="scenario">馬場・ペース</label><select id="scenario"></select><button id="represent">代表に戻す</button><button id="generate">別のレース</button></div>
+<div class="panel versions"><label for="venue">開催</label><select id="venue"><option value="0611">中山11R</option><option value="0711">中京11R</option><option value="0911">阪神11R</option></select><a class="switcher" id="display" href="?flat=1">平面図で操作</a></div></div>
+<div class="layout">
+<section id="player" class="card" aria-label="走行シミュレーション">
+<div class="stage" id="stage"><canvas id="view"></canvas><canvas id="hud" aria-label="レース画面。ドラッグで視点変更、ホイールでズーム"></canvas><button id="centerPlay" type="button" aria-label="3Dレースを再生" hidden><span aria-hidden="true"></span></button><div id="failure"><div>3Dレースを準備中…<br><small>WebGL 2対応のブラウザで開いてください。</small></div></div></div>
+<div class="transport">
+<div class="progress"><output id="now" aria-live="off">0:00</output><input id="range" autocomplete="off" type="range" aria-label="再生位置" min="0" max="116" step=".01" value="0"><output id="duration">1:40</output></div>
+<div class="controls"><div class="selects"><button id="play">▶ 再生</button><button id="slow">発馬スロー</button><button id="early">200m</button><button id="reset">最初へ</button><button id="last600">残り600m</button><button id="photo">決勝線スロー</button>
+<select id="speed" aria-label="再生速度"><option value=".125">1/8倍</option><option value=".25">1/4倍</option><option value=".5">1/2倍</option><option selected value="1">1倍速</option><option value="2">2倍速</option><option value="4">4倍速</option></select></div>
+<div class="selects"><button id="full">全画面</button><label class="check"><input type="checkbox" checked id="labels">馬番・順位</label><label class="check"><input id="high" type="checkbox">高画質</label></div></div>
+<div class="controls"><div class="selects"><label>視点 <select id="cam"><option value="auto">自動中継</option><option value="gate">発馬俯瞰</option><option value="pack">馬群俯瞰</option><option value="rail">先頭を追う</option><option value="orbit">指定馬を追う</option><option value="chase">指定馬の後方</option><option value="aerial">コース全景</option><option value="finish">決勝線固定</option></select></label>
+<label>注目馬 <select id="focus"></select></label></div><div id="status" aria-live="off"></div></div><div class="tip">ドラッグで注目馬の周囲を回転、ホイールで拡大。スペースで再生・停止、左右キーで5秒移動。発馬スローは最初の4秒を1/4倍で再生。操作版は無音です。</div>
+</div></section>
+<aside id="running" class="card"><div class="sidehead"><h2 id="listTitle">出走馬</h2><p>馬名を選ぶと追跡します</p></div><div class="listbox"><div class="list" id="order"></div></div></aside>
+</div>
+<p class="context" id="description">16頭の仮想レースです。1回の着順と集計に基づく予想印は異なる場合があります。</p>
+<section class="controlsBox" aria-label="発馬の比較">
+<h2>発馬と枠順を比べる</h2><div class="set"><label>発馬設定 <select id="variant"><option value="new">全馬を個別設定</option><option value="previous">全馬を一律設定</option><option value="plain">対象馬だけ通常発馬</option><option value="late">対象馬だけ出遅れ</option></select></label>
+<label>対象馬 <select id="subject"></select></label><label>発走位置 <select id="slot"><option value="">実際の馬番</option></select></label>
+<label class="check"><input type="checkbox" id="noOdds">朝のオッズを除外</label><button id="revert">発馬をリセット</button></div>
+<div id="summaryNow" aria-live="polite"></div><div class="panel trial"><label for="seed">試行番号</label><input id="seed" type="number" inputmode="numeric" min="1" max="4294967295" step="1"><button id="rerun">この番号で再現</button><small>対象馬の発馬や位置を変えると、同じ試行番号で走り直せます。</small></div></section>
+<section class="card tabs">
+<div class="pair"><h2 id="statTitle">試行データ</h2><div class="pills" id="pills"><button data-pane="summary" class="selected">16,000回の集計</button><button data-pane="start">発馬・二の脚</button><button data-pane="result">このレースの結果</button><button data-pane="laps">200mラップ</button></div></div>
+<div id="descript" class="lead"></div><div class="scroll" id="stats" role="region" aria-labelledby="statTitle" tabindex="0"></div>
+<div class="pair"><div class="notice" id="legend"></div><button id="export">表示中の表をCSV保存</button></div></section>
+</div>
+<section class="card pad" id="method"><details><summary>設定の変え方と計算の仕組み</summary>
+<h3>試行の選び方</h3><p>馬場3種類とペース3段階を組み合わせ、条件ごとに16,000回走らせました。「代表に戻す」で選んだ条件の平均着順や勝ち時計に近い1試行を再生します。「別のレース」は乱数を変えて新しく走らせます。個別に走らせた結果は集計に追加されません。</p>
+<h3>発馬と進路</h3><p>各馬の出遅れ率と加速指数を最初の55mに反映。走路の勾配、曲がり方、外を回る距離、序盤のペース負荷や前が詰まる減速を0.25秒ごとに計算します。ゴール判定には馬の基準位置を使用し、鼻先の上下動は表示上の演出です。馬体の大きさは前走馬体重を基に近似しました。</p>
+<p>発走位置を変えると対象馬と指定した位置の馬を入れ替え、画面上の馬番は元のままにします。発馬設定を変えても同じ試行番号のまま走り直せます。全馬一律は出遅れ率8.7%・加速指数100。通常発馬を指定すると追加の遅れをなくし、出遅れを指定すると反応に0.14〜0.44秒を加えます。対象馬はカメラの注目馬とは別に設定できます。</p>
+<h3>見方</h3><p>実際のレース映像・結果ではありません。音声は動画版のみです。比較は全馬の位置も動く集計と、指定の2頭のみ入れ替える個別試行とで意味が異なります。</p><p><a class="link" id="methodBack" href="../#guide">勝率の出し方と出典を見る</a></p></details></section>
+</main>
+<footer><a href="../#main-films">← 3場のメイン動画</a>　／　競馬ノート　2026.12.20</footer>
+<script>
+(() => {
+ const id=s=>document.getElementById(s),url=new URL(location.href);
+ const nak=url.searchParams.get('course')!=='0711',key=nak?'0611':'0711';
+ const slug=nak?'december':'coldmoon',title=nak?'ディセンバーS':'コールドムーンS',venue=nak?'中山11R':'中京11R';
+ const race='../races/'+key+'.html',src='../assets/'+slug;
+ id('date').textContent='2026.12.20　'+venue+(nak?'　芝 1,800m':'　ダート 1,400m');
+ id('identity').textContent=title;
+ id('watch').href=race+'#simulation';
+ id('back').href=race+'#rates';
+ id('methodBack').href=race+'#model';
+ id('venue').value=key;
+ document.title=venue+' '+title+'｜3Dレース | 競馬ノート';
+ const fallback=()=>{
+  window.sim?.stop?.();
+  id('interactive').hidden=true;
+  id('copy').hidden=true;
+  id('offline').hidden=false;
+  const v=id('fallbackFilm');
+  v.src=src+'.mp4';v.poster=src+'-poster.webp';id('fallbackCaptions').src=src+'.vtt';
+  id('direct').href=race+'#simulation';
+  id('offlineLine').textContent=title+(nak?'　良・標準　2分06秒':'　稍重・標準　1分42秒')+'　実際の枠順・馬別の発馬設定';
+  id('flat').hidden=url.searchParams.get('flat')==='1';
+ };
+ id('retry').onclick=()=>{url.searchParams.delete('flat');location.replace(url)};
+ id('flat').onclick=()=>{url.searchParams.set('flat','1');location.assign(url)};
+ id('view').addEventListener('webglcontextlost',fallback);
+ const bundle=document.createElement('script');
+ bundle.src='sim.js?v=1';
+ bundle.onerror=fallback;
+ bundle.onload=()=>{if(!id('failure').hidden)fallback()};
+ document.body.appendChild(bundle);
+})();
+</script>
+</body>
+</html>
