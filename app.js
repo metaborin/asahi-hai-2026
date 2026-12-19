@@ -2,7 +2,7 @@
 (() => {
   const one = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
-  const pageURL = new URL('./', location.href).href;
+  const pageURL = new URL('asahi.html', location.href).href;
   const title = '朝日杯FS 2026｜競馬ノート';
   const status = one('#status');
   let notice;
