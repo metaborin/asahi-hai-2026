@@ -67,13 +67,17 @@
   rerun.firstChild.nodeValue=(sel?c.title+'を':'動画と同じ試行を')+'3Dで見る ';
  }
  const reveal=()=>{
+  if(location.hash==='#previous'||location.hash==='#share-image'){
+   document.getElementById(location.hash.slice(1)).open=true;
+   return;
+  }
   if(!/^#mc(?:[1-9]|1[0-6])$/.test(location.hash))return;
   const row=document.getElementById(location.hash.slice(1));
   if(row)row.open=true;
  };
  options.addEventListener('change',paint);
  sort.addEventListener('change',paint);
- document.querySelectorAll('.mc-pick').forEach(a=>a.addEventListener('click',()=>{
+ document.querySelectorAll('.mc-pick,.rc-pick').forEach(a=>a.addEventListener('click',()=>{
   if(options.value!=='0'||sort.value!=='order'){options.value='0';sort.value='order';paint()}
   document.getElementById(a.hash.slice(1)).open=true;
  }));
